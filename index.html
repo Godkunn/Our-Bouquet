@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050208">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Для Кати · Наш Букет Сквозь Километры</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="gl" aria-label="Интерактивный 3D букет из светящихся точек"></canvas>
+
+  <!-- Открытка-приглашение -->
+  <div id="intro-overlay" class="overlay active" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="gift-card">
+      <div class="seal-emblem" aria-hidden="true">
+        <span class="seal-ring"></span>
+        <span class="seal-core">✿</span>
+      </div>
+      <p class="eyebrow">Цифровой букет сквозь километры</p>
+      <h1 id="intro-title" class="recipient-name">Афонина Екатерина Юрьевна</h1>
+      <p class="pet-names">Для моей <span>Катюши</span> &middot; Для моей <span>Кати</span></p>
+      <p class="intro-note">
+        Живые цветы завяли бы, пока добирались сквозь все расстояния между нами. Поэтому я вырастил для тебя сад из звёздного света, тонких сияющих нитей и кода, который никогда не увянет.
+      </p>
+      <button id="open-gift-btn" class="primary-btn" type="button">
+        <span>Открыть букет</span>
+        <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+      </button>
+      <p class="intro-hint">Тяни пальцем, чтобы вращать &bull; Приближай щипком &bull; Коснись цветка для искр</p>
+    </div>
+  </div>
+
+  <!-- Интерфейс -->
+  <div id="hud" class="hud hidden">
+    <header class="top-bar">
+      <div class="dedication-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span class="dedication-full">Для Кати &bull; Сквозь километры</span>
+        <span class="dedication-short">Для Кати</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="sparkle-btn" class="icon-btn" type="button" title="Запустить волну искр (S)">
+          <span aria-hidden="true">✦</span>
+          <span class="btn-label">Искры</span>
+        </button>
+        <button id="audio-btn" class="icon-btn" type="button" title="Включить или выключить музыку (M)" aria-pressed="false">
+          <span id="audio-icon" aria-hidden="true">♪</span>
+          <span id="audio-label" class="btn-label">Звук выкл</span>
+        </button>
+        <button id="note-btn" class="icon-btn" type="button" title="Прочитать письмо (L)">
+          <span aria-hidden="true">♥</span>
+          <span class="btn-label">Письмо</span>
+        </button>
+        <button id="hide-ui-btn" class="icon-btn" type="button" title="Скрыть кнопки (H)">
+          <span aria-hidden="true">◌</span>
+          <span class="btn-label">Чистый вид</span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="chapter-story" aria-live="polite">
+      <div class="chapter-kicker" id="chapter-kicker">Глава I &bull; Звёздные лилии</div>
+      <h2 class="chapter-title" id="chapter-title">Первая искра</h2>
+      <p class="chapter-text" id="chapter-text">
+        Алые звёздные лилии, сплетённые из живого света. Каждая нежная нить дышит тихой мыслью о тебе.
+      </p>
+      <p class="chapter-ru" id="chapter-ru">Для моей Катюши</p>
+    </aside>
+
+    <nav class="bottom-dock" aria-label="Главы букета">
+      <button id="prev-btn" class="nav-arrow" type="button" aria-label="Предыдущий цветок">&lsaquo;</button>
+      <div class="chapter-pills" id="chapter-pills"></div>
+      <button id="next-btn" class="nav-arrow" type="button" aria-label="Следующий цветок">&rsaquo;</button>
+    </nav>
+
+    <div class="gesture-hint" id="gesture-hint">
+      Тяни для вращения &bull; Колёсико или щипок для зума &bull; Клик для искр &bull; Пробел для паузы
+    </div>
+  </div>
+
+  <!-- Кнопка возврата интерфейса -->
+  <button id="show-ui-btn" class="restore-ui-btn hidden" type="button" title="Показать меню (H)">
+    ✦ Показать меню
+  </button>
+
+  <!-- Любовное письмо -->
+  <div id="love-modal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="love-title">
+    <div class="gift-card love-card">
+      <button id="close-love-btn" class="close-btn" type="button" aria-label="Закрыть письмо">&times;</button>
+      <p class="eyebrow">Сквозь все часовые пояса и границы</p>
+      <h2 id="love-title" class="recipient-name">Афонина Екатерина Юрьевна</h2>
+      <p class="pet-names">Моя самая нежная <span>Катюша</span>, моя <span>Катя</span></p>
+      <div class="letter-body">
+        <p>
+          Даже когда километры не дают нам взяться за руки сегодня вечером, мы смотрим на одно и то же небо. Каждый лепесток здесь создан точка за точкой специально для тебя, как маленький кусочек красоты, который можно сохранить навсегда, открыть в любую минуту, когда соскучишься, и покрутить кончиками пальцев.
+        </p>
+        <p>
+          Спасибо, что ты моё любимое «привет», моя самая тёплая мысль и самый светлый лучик каждого дня. Пока я не смогу подарить тебе настоящие цветы вживую, храни этот сияющий сад у себя в телефоне.
+        </p>
+      </div>
+      <div class="final-signature">
+        <span class="heart-glow" aria-hidden="true">♥</span>
+        <p class="lyublyu">Menya Tebya Lyub Lyu</p>
+        <p class="shubham-sign">~ your shubhamchik</p>
+        <span class="sub-sign">Навеки твой, сквозь любые расстояния</span>
+      </div>
+      <div class="modal-actions">
+        <button id="back-to-bouquet-btn" class="primary-btn" type="button">Любоваться букетом дальше</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="flowers.js"></script>
+  <script defer src="webgl.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
